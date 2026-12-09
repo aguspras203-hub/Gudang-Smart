@@ -8,8 +8,23 @@ use App\Http\Controllers\MutasiStokController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman awal diarahkan ke dashboard
-Route::redirect('/', '/admin/dashboard');
+// ---------- Halaman Publik (Landing Page & Sub-Halaman) ----------
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
+
+Route::get('/tentang', function () {
+    return view('tentang');
+})->name('tentang');
+
+Route::get('/modul', function () {
+    return view('modul');
+})->name('modul');
+
+Route::get('/keunggulan', function () {
+    return view('keunggulan');
+})->name('keunggulan');
+
 Route::redirect('/dashboard', '/admin/dashboard');
 
 // ---------- Autentikasi ----------
@@ -22,22 +37,17 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // ---------- Area admin (wajib login) ----------
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
-    // Rute konvensional: semua peran yang sudah login
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
     // ===== Hanya Manager Gudang =====
     Route::middleware('role:manager')->group(function () {
-
-        // Route soft delete (harus sebelum resource)
         Route::get('barang/trash', [BarangController::class, 'trash'])->name('barang.trash');
         Route::patch('barang/{id}/restore', [BarangController::class, 'restore'])->name('barang.restore');
         Route::delete('barang/{id}/force-delete', [BarangController::class, 'forceDelete'])->name('barang.force-delete');
 
-        // Tambah / ubah / hapus barang
         Route::resource('barang', BarangController::class)->except(['index', 'show']);
 
-        // Data master supplier & kategori
         Route::resource('suppliers', SupplierController::class);
         Route::get('kategori', [KategoriBarangController::class, 'index'])->name('kategori.index');
         Route::post('kategori', [KategoriBarangController::class, 'store'])->name('kategori.store');
@@ -45,10 +55,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     });
 
     // ===== Manager & Staff =====
-    // Melihat katalog barang
     Route::resource('barang', BarangController::class)->only(['index', 'show']);
 
-    // Transaksi barang masuk / keluar, cetak bukti & export CSV
     Route::get('mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
     Route::get('mutasi/export', [MutasiStokController::class, 'export'])->name('mutasi.export');
     Route::get('mutasi/create', [MutasiStokController::class, 'create'])->name('mutasi.create');
