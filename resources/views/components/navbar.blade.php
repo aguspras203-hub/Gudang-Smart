@@ -2,6 +2,11 @@
     <div class="navbar-brand">PT. BAJA NUSANTARA</div>
 
     <div class="navbar-info">
+        <button type="button" class="btn-theme" onclick="toggleTheme()" title="Ganti Tema Tampilan">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Mode Gelap</span>
+        </button>
+
         <span class="status {{ $terhubung ? 'status-ok' : 'status-off' }}">
             ● Sistem {{ $terhubung ? 'Terhubung' : 'Terputus' }}
         </span>
