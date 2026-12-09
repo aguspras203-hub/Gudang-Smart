@@ -52,6 +52,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::get('kategori', [KategoriBarangController::class, 'index'])->name('kategori.index');
         Route::post('kategori', [KategoriBarangController::class, 'store'])->name('kategori.store');
         Route::delete('kategori/{kategori}', [KategoriBarangController::class, 'destroy'])->name('kategori.destroy');
+        Route::get('laporan-mutasi', [MutasiStokController::class, 'laporan'])->name('mutasi.laporan');
     });
 
     // ===== Manager & Staff =====

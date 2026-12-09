@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\MutasiStok;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,10 @@ class MutasiStokController extends Controller
             $query->where('jenis', $request->jenis);
         }
 
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+
         if ($request->filled('dari_tanggal')) {
             $query->whereDate('tanggal', '>=', $request->dari_tanggal);
         }
@@ -43,6 +48,51 @@ class MutasiStokController extends Controller
         $mutasi = $this->buildFilterQuery($request)->paginate(10)->withQueryString();
 
         return view('mutasi.index', compact('mutasi'));
+    }
+
+    public function laporan(Request $request)
+    {
+        $baseQuery = $this->buildFilterQuery($request);
+
+        // Ringkasan Statistik
+        $totalTransaksi = (clone $baseQuery)->count();
+        $totalMasuk     = (clone $baseQuery)->where('jenis', 'masuk')->sum('jumlah');
+        $totalKeluar    = (clone $baseQuery)->where('jenis', 'keluar')->sum('jumlah');
+        $selisihBersih  = $totalMasuk - $totalKeluar;
+
+        // Rekap per Petugas (aman tanpa relasi mutasiStok di User.php)
+        $mutasiPerUser = MutasiStok::selectRaw("
+                user_id,
+                COUNT(*) as total_transaksi,
+                SUM(CASE WHEN jenis = 'masuk' THEN jumlah ELSE 0 END) as unit_masuk,
+                SUM(CASE WHEN jenis = 'keluar' THEN jumlah ELSE 0 END) as unit_keluar
+            ")
+            ->when($request->filled('dari_tanggal'), fn ($q) => $q->whereDate('tanggal', '>=', $request->dari_tanggal))
+            ->when($request->filled('sampai_tanggal'), fn ($q) => $q->whereDate('tanggal', '<=', $request->sampai_tanggal))
+            ->groupBy('user_id')
+            ->get()
+            ->keyBy('user_id');
+
+        $rekapPetugas = User::orderBy('name')->get()->map(function ($user) use ($mutasiPerUser) {
+            $stat = $mutasiPerUser->get($user->id);
+            $user->total_transaksi = $stat->total_transaksi ?? 0;
+            $user->unit_masuk      = $stat->unit_masuk ?? 0;
+            $user->unit_keluar     = $stat->unit_keluar ?? 0;
+            return $user;
+        });
+
+        $daftarPetugas = User::orderBy('name')->get(['id', 'name', 'role']);
+        $riwayat       = $baseQuery->paginate(15)->withQueryString();
+
+        return view('mutasi.laporan', compact(
+            'riwayat',
+            'totalTransaksi',
+            'totalMasuk',
+            'totalKeluar',
+            'selisihBersih',
+            'rekapPetugas',
+            'daftarPetugas'
+        ));
     }
 
     public function export(Request $request)

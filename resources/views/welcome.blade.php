@@ -4,7 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PT. Baja Nusantara — Sistem Manajemen Gudang & Inventaris Baja</title>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -17,7 +30,14 @@
             background-color: #f8fafc;
             background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
             background-size: 24px 24px;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
+        html.dark body {
+            background-color: #0f172a;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
         /* Setiap section memenuhi 1 layar penuh dan otomatis mengunci saat di-scroll */
         section[id] {
             min-height: 100vh;
@@ -54,19 +74,63 @@
             border-radius: 999px;
             transition: width 0.3s ease;
         }
+        html.dark .nav-link::after {
+            background-color: #60a5fa;
+        }
         .nav-link.active-nav {
             color: #1d4ed8;
             font-weight: 700;
         }
+        html.dark .nav-link.active-nav {
+            color: #60a5fa;
+        }
         .nav-link.active-nav::after {
             width: 100%;
         }
+
+        /* Pill Toggle Switch Geser Dark/Light Mode */
+        .theme-switch {
+            position: relative;
+            width: 56px;
+            height: 28px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            border: 1px solid #94a3b8;
+            cursor: pointer;
+            padding: 0;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        html.dark .theme-switch {
+            background: #0f172a;
+            border-color: #475569;
+        }
+        .theme-knob {
+            position: absolute;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+        html.dark .theme-knob {
+            transform: translateX(26px);
+            background: #1e293b;
+        }
     </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
+<body class="text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
 
     <!-- STICKY NAVBAR -->
-    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-shadow duration-300">
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <!-- Logo Brand -->
             <a href="#beranda" class="flex items-center gap-3 group">
@@ -75,24 +139,30 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                     </svg>
                 </div>
-                <span class="font-bold text-lg tracking-tight text-slate-900">PT. Baja Nusantara</span>
+                <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">PT. Baja Nusantara</span>
             </a>
 
             <!-- Menu Navigasi -->
-            <nav class="hidden md:flex items-center gap-9 text-sm font-medium text-slate-600">
-                <a href="#tentang" data-target="tentang" class="nav-link hover:text-blue-600">Tentang</a>
-                <a href="#modul" data-target="modul" class="nav-link hover:text-blue-600">Modul</a>
-                <a href="#keunggulan" data-target="keunggulan" class="nav-link hover:text-blue-600">Keunggulan</a>
+            <nav class="hidden md:flex items-center gap-9 text-sm font-medium text-slate-600 dark:text-slate-300">
+                <a href="#tentang" data-target="tentang" class="nav-link hover:text-blue-600 dark:hover:text-blue-400">Tentang</a>
+                <a href="#modul" data-target="modul" class="nav-link hover:text-blue-600 dark:hover:text-blue-400">Modul</a>
+                <a href="#keunggulan" data-target="keunggulan" class="nav-link hover:text-blue-600 dark:hover:text-blue-400">Keunggulan</a>
             </nav>
 
-            <!-- Tombol Aksi Cepat di Header -->
-            <div class="flex items-center gap-3">
+            <!-- Tombol Aksi Cepat & Toggle Switch di Header -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button type="button" class="theme-switch" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">
+                    <span class="theme-knob">
+                        <span id="themeIcon">☀️</span>
+                    </span>
+                </button>
+
                 @auth
                     <a href="{{ url('/dashboard') }}" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-sm">
                         Buka Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="hidden sm:inline-block px-4 py-2 text-sm font-semibold text-slate-700 hover:text-blue-600 transition">
+                    <a href="{{ route('login') }}" class="hidden sm:inline-block px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition">
                         Masuk
                     </a>
                     @if (Route::has('register'))
@@ -110,16 +180,16 @@
         <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
             <!-- Kolom Kiri -->
             <div class="lg:col-span-6 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
                     Sistem Manajemen Inventaris & Gudang Baja Terintegrasi
                 </div>
 
-                <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-[1.15] tracking-tight">
-                    Kendali Penuh Stok Material Baja dalam <span class="text-blue-600">Satu Platform.</span>
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                    Kendali Penuh Stok Material Baja dalam <span class="text-blue-600 dark:text-blue-400">Satu Platform.</span>
                 </h1>
 
-                <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
                     Platform manajemen pergudangan untuk memantau ketersediaan material baja, mencatat keluar-masuk barang secara presisi dengan transaksi atomik, dan menyusun laporan operasional instan.
                 </p>
 
@@ -127,48 +197,48 @@
                     <a href="{{ Route::has('register') ? route('register') : '#modul' }}" class="px-7 py-3.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-600/25">
                         Daftar Sekarang
                     </a>
-                    <a href="{{ Route::has('login') ? route('login') : '#tentang' }}" class="px-7 py-3.5 rounded-xl bg-white text-slate-800 font-semibold border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-sm">
+                    <a href="{{ Route::has('login') ? route('login') : '#tentang' }}" class="px-7 py-3.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-slate-700/70 transition shadow-sm">
                         Login ke Sistem
                     </a>
                 </div>
 
                 <!-- Statistik Ringkas -->
-                <div class="grid grid-cols-3 gap-6 pt-6 border-t border-slate-200/80">
+                <div class="grid grid-cols-3 gap-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
                     <div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">100%</div>
-                        <div class="text-xs font-bold tracking-wider text-slate-500 uppercase mt-1">Akurasi Stok</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100%</div>
+                        <div class="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-1">Akurasi Stok</div>
                     </div>
                     <div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">&lt; 1 Detik</div>
-                        <div class="text-xs font-bold tracking-wider text-slate-500 uppercase mt-1">Sinkronisasi Data</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">&lt; 1 Detik</div>
+                        <div class="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-1">Sinkronisasi Data</div>
                     </div>
                     <div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">24/7</div>
-                        <div class="text-xs font-bold tracking-wider text-slate-500 uppercase mt-1">Monitoring Gudang</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">24/7</div>
+                        <div class="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-1">Monitoring Gudang</div>
                     </div>
                 </div>
             </div>
 
             <!-- Kolom Kanan: Kartu Analitik Visual -->
             <div class="lg:col-span-6">
-                <div class="bg-white rounded-3xl p-7 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-100">
+                <div class="bg-white dark:bg-slate-800/95 rounded-3xl p-7 sm:p-8 shadow-xl shadow-slate-200/70 dark:shadow-slate-950/60 border border-slate-100 dark:border-slate-700/80 transition-colors">
                     <div class="flex items-center justify-between mb-6">
                         <div>
-                            <h3 class="font-bold text-slate-900 text-base">Analitik Pergerakan Stok (7 Hari)</h3>
+                            <h3 class="font-bold text-slate-900 dark:text-white text-base">Analitik Pergerakan Stok (7 Hari)</h3>
                             <p class="text-xs text-slate-400 mt-0.5">Pembaruan langsung mutasi gudang utama</p>
                         </div>
                         <div class="flex items-center gap-4 text-xs font-semibold">
-                            <span class="flex items-center gap-1.5 text-slate-700">
-                                <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span> Masuk
+                            <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-blue-600 dark:bg-blue-500"></span> Masuk
                             </span>
-                            <span class="flex items-center gap-1.5 text-slate-500">
-                                <span class="w-2.5 h-2.5 rounded-sm bg-slate-400"></span> Keluar
+                            <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-slate-400 dark:bg-slate-500"></span> Keluar
                             </span>
                         </div>
                     </div>
 
                     <!-- Grafik Batang -->
-                    <div class="grid grid-cols-7 gap-3 items-end h-40 pt-4 pb-2 px-2 bg-slate-50/70 rounded-2xl border border-slate-100">
+                    <div class="grid grid-cols-7 gap-3 items-end h-40 pt-4 pb-2 px-2 bg-slate-50/70 dark:bg-slate-900/80 rounded-2xl border border-slate-100 dark:border-slate-700/60">
                         @php
                             $days = [
                                 ['d' => 'Sen', 'in' => 'h-24', 'out' => 'h-14'],
@@ -183,10 +253,10 @@
                         @foreach($days as $item)
                             <div class="flex flex-col items-center gap-2">
                                 <div class="flex items-end gap-1.5 h-28">
-                                    <div class="w-2.5 {{ $item['in'] }} bg-blue-600 rounded-t-md"></div>
-                                    <div class="w-2.5 {{ $item['out'] }} bg-slate-400 rounded-t-md"></div>
+                                    <div class="w-2.5 {{ $item['in'] }} bg-blue-600 dark:bg-blue-500 rounded-t-md"></div>
+                                    <div class="w-2.5 {{ $item['out'] }} bg-slate-400 dark:bg-slate-600 rounded-t-md"></div>
                                 </div>
-                                <span class="text-xs font-medium text-slate-500">{{ $item['d'] }}</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ $item['d'] }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -195,20 +265,20 @@
                     <div class="space-y-4 mt-6">
                         <div>
                             <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-slate-700">Besi Beton Ulir SNI (16mm)</span>
-                                <span class="text-blue-600">84% Kapasitas</span>
+                                <span class="text-slate-700 dark:text-slate-200">Besi Beton Ulir SNI (16mm)</span>
+                                <span class="text-blue-600 dark:text-blue-400">84% Kapasitas</span>
                             </div>
-                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-blue-600 rounded-full" style="width: 84%"></div>
+                            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-600 dark:bg-blue-500 rounded-full" style="width: 84%"></div>
                             </div>
                         </div>
                         <div>
                             <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-slate-700">Plat Baja Hitam (4.0mm)</span>
-                                <span class="text-slate-700">68% Kapasitas</span>
+                                <span class="text-slate-700 dark:text-slate-200">Plat Baja Hitam (4.0mm)</span>
+                                <span class="text-slate-700 dark:text-slate-300">68% Kapasitas</span>
                             </div>
-                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-slate-900 rounded-full" style="width: 68%"></div>
+                            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-900 dark:bg-slate-400 rounded-full" style="width: 68%"></div>
                             </div>
                         </div>
                     </div>
@@ -218,31 +288,31 @@
     </section>
 
     <!-- SECTION 1: TENTANG (#tentang) -->
-    <section id="tentang" class="py-20 px-6 bg-white border-t border-slate-200/80">
+    <section id="tentang" class="py-20 px-6 bg-white dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 transition-colors">
         <div class="max-w-7xl mx-auto w-full reveal">
             <div class="grid lg:grid-cols-12 gap-12 items-center">
                 <div class="lg:col-span-6 space-y-5">
-                    <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Tentang Sistem</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Tentang Sistem</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight">
                         Dirancang Khusus untuk Efisiensi Distribusi & Pergudangan Baja
                     </h2>
-                    <p class="text-slate-600 leading-relaxed">
-                        <strong>PT. Baja Nusantara Warehouse System</strong> menggantikan pencatatan manual berbasis kertas dan spreadsheet yang rentan selisih. Setiap batang besi beton, plat baja, hingga profil WF tercatat otomatis sejak barang tiba dari pabrik hingga dikirim ke proyek pelanggan.
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong class="text-slate-900 dark:text-white">PT. Baja Nusantara Warehouse System</strong> menggantikan pencatatan manual berbasis kertas dan spreadsheet yang rentan selisih. Setiap batang besi beton, plat baja, hingga profil WF tercatat otomatis sejak barang tiba dari pabrik hingga dikirim ke proyek pelanggan.
                     </p>
                     <div class="grid sm:grid-cols-2 gap-4 pt-3">
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                            <h4 class="font-bold text-slate-900 text-sm">Transparansi Lintas Divisi</h4>
-                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Kepala gudang, admin operasional, dan manajemen memantau angka stok yang sama secara real-time.</p>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Transparansi Lintas Divisi</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">Kepala gudang, admin operasional, dan manajemen memantau angka stok yang sama secara real-time.</p>
                         </div>
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                            <h4 class="font-bold text-slate-900 text-sm">Jejak Audit Lengkap</h4>
-                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Setiap perubahan stok menyimpan waktu transaksi, nomor surat jalan, dan identitas operator.</p>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Jejak Audit Lengkap</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">Setiap perubahan stok menyimpan waktu transaksi, nomor surat jalan, dan identitas operator.</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Visual Alur Kerja -->
-                <div class="lg:col-span-6 bg-slate-900 text-white rounded-3xl p-8 shadow-xl">
+                <div class="lg:col-span-6 bg-slate-900 dark:bg-slate-800 text-white rounded-3xl p-8 shadow-xl border border-slate-800 dark:border-slate-700">
                     <h3 class="font-bold text-lg mb-6 text-blue-400">Alur Operasional Terintegrasi</h3>
                     <div class="space-y-5">
                         <div class="flex gap-4">
@@ -273,69 +343,69 @@
     </section>
 
     <!-- SECTION 2: MODUL (#modul) -->
-    <section id="modul" class="py-20 px-6 border-t border-slate-200/80">
+    <section id="modul" class="py-20 px-6 border-t border-slate-200/80 dark:border-slate-800">
         <div class="max-w-7xl mx-auto w-full reveal">
             <div class="text-center max-w-2xl mx-auto mb-12">
-                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Modul Utama</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Modul Utama</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">
                     Fitur Lengkap untuk Operasional Harian
                 </h2>
-                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                <p class="text-slate-600 dark:text-slate-300 mt-3 text-sm sm:text-base">
                     Seluruh modul saling terhubung untuk mempercepat proses administrasi dan meminimalkan kesalahan pencatatan.
                 </p>
             </div>
 
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Modul 1 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">01</div>
-                    <h3 class="font-bold text-base text-slate-900">Master Data Material Baja</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">01</div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Master Data Material Baja</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                         Pengelolaan katalog SKU lengkap berdasarkan jenis baja, diameter/ketebalan, satuan batang/lembar, serta batas stok minimum.
                     </p>
                 </div>
 
                 <!-- Modul 2 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">02</div>
-                    <h3 class="font-bold text-base text-slate-900">Mutasi Barang Masuk & Keluar</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">02</div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Mutasi Barang Masuk & Keluar</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                         Pencatatan transaksi inbound dari supplier dan outbound ke proyek dengan pembaruan saldo stok otomatis secara real-time.
                     </p>
                 </div>
 
                 <!-- Modul 3 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">03</div>
-                    <h3 class="font-bold text-base text-slate-900">Analitik & Peringatan Stok</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">03</div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Analitik & Peringatan Stok</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                         Dashboard visual pergerakan barang 7 hari terakhir disertai indikator peringatan dini saat kapasitas material menipis.
                     </p>
                 </div>
 
                 <!-- Modul 4 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">04</div>
-                    <h3 class="font-bold text-base text-slate-900">Manajemen Hak Akses (RBAC)</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">04</div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Manajemen Hak Akses (RBAC)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                         Pembagian wewenang terstruktur antara Admin, Staf Gudang, dan Manajer untuk menjaga keamanan serta integritas data.
                     </p>
                 </div>
 
                 <!-- Modul 5 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">05</div>
-                    <h3 class="font-bold text-base text-slate-900">Stock Opname & Penyesuaian</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">05</div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Stock Opname & Penyesuaian</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                         Fasilitas pencocokan stok fisik berkala dengan catatan sistem lengkap dengan catatan alasan penyesuaian.
                     </p>
                 </div>
 
                 <!-- Modul 6 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">06</div>
-                    <h3 class="font-bold text-base text-slate-900">Laporan & Rekapitulasi Instan</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold mb-4">06</div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Laporan & Rekapitulasi Instan</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                         Filter riwayat transaksi berdasarkan rentang tanggal, kategori material, maupun supplier untuk kebutuhan evaluasi.
                     </p>
                 </div>
@@ -344,9 +414,9 @@
     </section>
 
     <!-- SECTION 3: KEUNGGULAN (#keunggulan) -->
-    <section id="keunggulan" class="py-20 px-6 bg-white border-t border-slate-200/80">
+    <section id="keunggulan" class="py-20 px-6 bg-white dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 transition-colors">
         <div class="max-w-7xl mx-auto w-full reveal">
-            <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-3xl p-8 sm:p-12 text-white shadow-xl">
+            <div class="bg-gradient-to-br from-blue-600 to-blue-800 dark:from-blue-700 dark:to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl border border-blue-500/20">
                 <div class="max-w-2xl">
                     <span class="text-xs font-bold uppercase tracking-widest text-blue-200">Keunggulan Teknologi</span>
                     <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 leading-tight">
@@ -380,7 +450,7 @@
             </div>
 
             <!-- FOOTER INTEGRATED -->
-            <footer class="pt-10 mt-10 border-t border-slate-200 text-center">
+            <footer class="pt-10 mt-10 border-t border-slate-200 dark:border-slate-800 text-center">
                 <div class="flex flex-col items-center gap-2">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center text-white">
@@ -388,7 +458,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm text-slate-900">PT. Baja Nusantara</span>
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">PT. Baja Nusantara</span>
                     </div>
                     <p class="text-xs text-slate-400">&copy; {{ date('Y') }} PT. Baja Nusantara. All rights reserved.</p>
                 </div>
@@ -396,9 +466,23 @@
         </div>
     </section>
 
-    <!-- SCRIPT SCROLL SPY & REVEAL ANIMATION -->
+    <!-- SCRIPT SCROLL SPY, REVEAL ANIMATION & DARK MODE -->
     <script>
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const icon = document.getElementById('themeIcon');
+            if (!icon) return;
+            icon.textContent = document.documentElement.classList.contains('dark') ? '🌙' : '☀️';
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            updateThemeIcon();
+
             const sections = document.querySelectorAll('section[id]');
             const navLinks = document.querySelectorAll('.nav-link');
             const reveals = document.querySelectorAll('.reveal');
