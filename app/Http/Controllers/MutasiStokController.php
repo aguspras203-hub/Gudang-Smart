@@ -48,29 +48,46 @@ class MutasiStokController extends Controller
     public function export(Request $request)
     {
         $rows     = $this->buildFilterQuery($request)->get();
-        $filename = 'laporan-mutasi-stok-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'laporan-mutasi-stok-' . now()->format('Y-m-d') . '.xls';
 
         return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w');
-            // BOM UTF-8 agar karakter terbaca rapi saat dibuka di Microsoft Excel
-            fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($out, ['No', 'Tanggal', 'Kode Barang', 'Nama Barang', 'Jenis', 'Jumlah', 'Petugas', 'Keterangan'], ';');
+            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+            echo '<head><meta charset="UTF-8"></head>';
+            echo '<body>';
+            echo '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12pt;">';
+            echo '<tr><th colspan="8" style="font-size: 14pt; font-weight: bold; text-align: left; background-color: #f1f5f9;">PT. BAJA NUSANTARA - LAPORAN MUTASI STOK GUDANG</th></tr>';
+            echo '<tr><td colspan="8" style="font-size: 10pt; color: #475569;">Dicetak pada: ' . now()->format('d-m-Y H:i') . '</td></tr>';
+            echo '<tr style="background-color: #1e3a8a; color: #ffffff; font-weight: bold;">
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Kode Barang</th>
+                    <th>Nama Barang</th>
+                    <th>Jenis</th>
+                    <th>Jumlah</th>
+                    <th>Petugas</th>
+                    <th>Keterangan</th>
+                  </tr>';
 
             foreach ($rows as $i => $item) {
-                fputcsv($out, [
-                    $i + 1,
-                    $item->tanggal->format('d-m-Y'),
-                    $item->barang?->kode_barang ?? '-',
-                    $item->barang?->nama_barang ?? '(dihapus)',
-                    strtoupper($item->jenis),
-                    $item->jumlah,
-                    $item->user?->name ?? '-',
-                    $item->keterangan ?? '-',
-                ], ';');
+                $bgJenis = $item->jenis === 'masuk' ? '#dcfce7' : '#fee2e2';
+                $colorJenis = $item->jenis === 'masuk' ? '#166534' : '#991b1b';
+
+                echo '<tr>';
+                echo '<td align="center">' . ($i + 1) . '</td>';
+                echo '<td align="center">' . e($item->tanggal->format('d-m-Y')) . '</td>';
+                echo '<td>' . e($item->barang?->kode_barang ?? '-') . '</td>';
+                echo '<td>' . e($item->barang?->nama_barang ?? '(dihapus)') . '</td>';
+                echo '<td align="center" style="background-color: ' . $bgJenis . '; color: ' . $colorJenis . '; font-weight: bold;">' . strtoupper($item->jenis) . '</td>';
+                echo '<td align="right">' . (int) $item->jumlah . '</td>';
+                echo '<td>' . e($item->user?->name ?? '-') . '</td>';
+                echo '<td>' . e($item->keterangan ?? '-') . '</td>';
+                echo '</tr>';
             }
-            fclose($out);
+
+            echo '</table>';
+            echo '</body></html>';
         }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
         ]);
     }
 

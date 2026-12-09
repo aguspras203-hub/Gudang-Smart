@@ -1,5 +1,5 @@
 <header class="navbar">
-    <div class="navbar-brand">GudangSmart</div>
+    <div class="navbar-brand">PT. BAJA NUSANTARA</div>
 
     <div class="navbar-info">
         <span class="status {{ $terhubung ? 'status-ok' : 'status-off' }}">

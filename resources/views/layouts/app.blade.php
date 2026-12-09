@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') - GudangSmart</title>
+    <title>@yield('title', 'Dashboard') - PT. BAJA NUSANTARA</title>
 
     <style>
         * { box-sizing: border-box; }
@@ -174,7 +174,7 @@
     </div>
 
     <footer class="footer">
-        &copy; {{ date('Y') }} GudangSmart - Sistem Manufaktur &amp; Inventory Gudang
+        &copy; {{ date('Y') }} PT. BAJA NUSANTARA &mdash; Sistem Manufaktur &amp; Inventory Gudang
     </footer>
 
 </body>

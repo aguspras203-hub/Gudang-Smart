@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bukti Mutasi Stok #MTS-{{ str_pad($mutasi->id, 5, '0', STR_PAD_LEFT) }}</title>
+    <title>Bukti Mutasi Stok #MTS-{{ str_pad($mutasi->id, 5, '0', STR_PAD_LEFT) }} - PT. BAJA NUSANTARA</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -28,10 +28,10 @@
             padding-bottom: 16px;
             margin-bottom: 24px;
         }
-        .brand h1 { margin: 0; color: #1e3a8a; font-size: 22px; }
+        .brand h1 { margin: 0; color: #1e3a8a; font-size: 20px; letter-spacing: 0.3px; }
         .brand p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
         .doc-info { text-align: right; }
-        .doc-info h2 { margin: 0; font-size: 16px; text-transform: uppercase; }
+        .doc-info h2 { margin: 0; font-size: 15px; text-transform: uppercase; }
         .doc-info p { margin: 4px 0 0; font-size: 13px; color: #475569; }
         .meta { width: 100%; margin-bottom: 20px; font-size: 14px; }
         .meta td { padding: 4px 0; }
@@ -62,8 +62,8 @@
     <div class="sheet">
         <div class="header">
             <div class="brand">
-                <h1>GudangSmart</h1>
-                <p>Sistem Manajemen Inventory & Logistik Gudang</p>
+                <h1>PT. BAJA NUSANTARA</h1>
+                <p>Sistem Manajemen Inventory &amp; Logistik Gudang</p>
             </div>
             <div class="doc-info">
                 <h2>Bukti {{ $mutasi->jenis === 'masuk' ? 'Penerimaan Barang' : 'Pengeluaran / Surat Jalan' }}</h2>

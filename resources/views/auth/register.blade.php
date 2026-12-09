@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - GudangSmart</title>
+    <title>Register - GudangSmart | PT. BAJA NUSANTARA</title>
 
     <style>
         * { box-sizing: border-box; }
@@ -27,6 +27,7 @@
             padding: 28px;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
+        .company-tag { font-size: 12px; font-weight: bold; color: #1e3a8a; letter-spacing: 0.5px; margin-bottom: 4px; text-transform: uppercase; }
         .login-card h1 { margin: 0 0 4px; color: #172554; font-size: 24px; }
         .login-card p.sub { margin: 0 0 20px; color: #64748b; font-size: 14px; }
         .form-group { margin-bottom: 16px; }
@@ -49,8 +50,9 @@
 </head>
 <body>
     <div class="login-card">
+        <div class="company-tag">PT. BAJA NUSANTARA</div>
         <h1>GudangSmart</h1>
-        <p class="sub">Daftar akun baru untuk melanjutkan.</p>
+        <p class="sub">Daftar akun petugas gudang baru.</p>
 
         @auth
             <div class="note" style="margin: 0 0 16px;">
