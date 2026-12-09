@@ -1,479 +1,450 @@
-@extends('layouts.public')
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT. Baja Nusantara — Sistem Manajemen Gudang & Inventaris Baja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Setiap section memenuhi 1 layar penuh dan otomatis mengunci saat di-scroll */
+        section[id] {
+            min-height: 100vh;
+            scroll-margin-top: 80px;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        /* Animasi muncul halus saat di-scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Indikator menu header aktif */
+        .nav-link {
+            position: relative;
+            transition: color 0.25s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0%;
+            height: 2.5px;
+            background-color: #1d4ed8;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .nav-link.active-nav {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+        .nav-link.active-nav::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
 
-@section('title', 'PT. Baja Nusantara — Sistem Manajemen Inventory Gudang')
+    <!-- STICKY NAVBAR -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-shadow duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Logo Brand -->
+            <a href="#beranda" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                    </svg>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-900">PT. Baja Nusantara</span>
+            </a>
 
-@push('styles')
-<style>
-    /* ========== HERO SECTION MODERN INDUSTRIAL ========== */
-    .hero-wrapper {
-        position: relative;
-        overflow: hidden;
-        background-color: #f8fafc;
-        background-image:
-            radial-gradient(#cbd5e1 1px, transparent 1px),
-            radial-gradient(circle at 85% 20%, rgba(29, 112, 216, 0.08), transparent 45%);
-        background-size: 26px 26px, 100% 100%;
-        padding: 76px 24px 92px;
-    }
-    .hero-inner {
-        max-width: 1140px;
-        margin: 0 auto;
-        display: grid;
-        grid-template-columns: 1.02fr 0.98fr;
-        gap: 56px;
-        align-items: center;
-    }
+            <!-- Menu Navigasi -->
+            <nav class="hidden md:flex items-center gap-9 text-sm font-medium text-slate-600">
+                <a href="#tentang" data-target="tentang" class="nav-link hover:text-blue-600">Tentang</a>
+                <a href="#modul" data-target="modul" class="nav-link hover:text-blue-600">Modul</a>
+                <a href="#keunggulan" data-target="keunggulan" class="nav-link hover:text-blue-600">Keunggulan</a>
+            </nav>
 
-    /* KIRI */
-    .hero-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #ffffff;
-        color: #1e293b;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        padding: 7px 15px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        margin-bottom: 22px;
-    }
-    .pulse-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #1d70d8;
-        box-shadow: 0 0 0 3px rgba(29, 112, 216, 0.2);
-    }
-    .hero-title {
-        font-size: 3.2rem;
-        font-weight: 800;
-        line-height: 1.12;
-        letter-spacing: -0.8px;
-        margin-bottom: 14px;
-        color: #0f172a;
-    }
-    .hero-subtitle-accent {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #1d70d8;
-        margin-bottom: 16px;
-    }
-    .hero-desc {
-        font-size: 1.03rem;
-        color: #475569;
-        max-width: 495px;
-        margin-bottom: 32px;
-        line-height: 1.65;
-    }
-    .hero-cta {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 44px;
-    }
-    .hero-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-        padding-top: 24px;
-        border-top: 1px solid #e2e8f0;
-        max-width: 480px;
-    }
-    .stat-box strong {
-        display: block;
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: #0f172a;
-        line-height: 1.2;
-        margin-bottom: 4px;
-    }
-    .stat-box span {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.7px;
-        color: #64748b;
-        text-transform: uppercase;
-    }
-
-    /* KANAN: MINI DASHBOARD ANALITIK GUDANG */
-    .dashboard-showcase {
-        position: relative;
-    }
-    .dash-window {
-        background: #ffffff;
-        border-radius: 20px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 25px 55px -12px rgba(15, 23, 42, 0.14);
-        overflow: hidden;
-    }
-    .dash-topbar {
-        background: #0f172a;
-        color: #f8fafc;
-        padding: 14px 22px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .window-dots {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .window-dots span {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-    }
-    .dot-r { background: #ef4444; }
-    .dot-y { background: #f59e0b; }
-    .dot-g { background: #22c55e; }
-    .dash-topbar-title {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #cbd5e1;
-        letter-spacing: 0.3px;
-    }
-    .live-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(34, 197, 94, 0.16);
-        color: #4ade80;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 999px;
-    }
-
-    .dash-body {
-        padding: 24px;
-    }
-    .kpi-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-        margin-bottom: 22px;
-    }
-    .kpi-card {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 15px 16px;
-    }
-    .kpi-card small {
-        display: block;
-        font-size: 0.75rem;
-        color: #64748b;
-        font-weight: 600;
-        margin-bottom: 4px;
-    }
-    .kpi-value-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-    }
-    .kpi-value-row strong {
-        font-size: 1.45rem;
-        font-weight: 800;
-        color: #0f172a;
-    }
-    .kpi-trend-up {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #16a34a;
-        background: #dcfce7;
-        padding: 2px 8px;
-        border-radius: 6px;
-    }
-    .kpi-trend-blue {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #1d70d8;
-        background: #dbeafe;
-        padding: 2px 8px;
-        border-radius: 6px;
-    }
-
-    /* MINI CHART 7 HARI */
-    .chart-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 16px 18px;
-        margin-bottom: 20px;
-    }
-    .chart-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 14px;
-    }
-    .chart-header span {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: #1e293b;
-    }
-    .chart-legend {
-        display: flex;
-        gap: 12px;
-        font-size: 0.72rem;
-        color: #64748b;
-        font-weight: 600;
-    }
-    .legend-dot {
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 2px;
-        margin-right: 4px;
-    }
-    .bars-grid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 10px;
-        align-items: end;
-        height: 92px;
-        padding-top: 8px;
-    }
-    .bar-col {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        height: 100%;
-        justify-content: flex-end;
-    }
-    .bar-pair {
-        display: flex;
-        align-items: flex-end;
-        gap: 3px;
-        height: 70px;
-        width: 100%;
-        justify-content: center;
-    }
-    .bar-in {
-        width: 8px;
-        background: #1d70d8;
-        border-radius: 4px 4px 0 0;
-        transition: height 0.3s;
-    }
-    .bar-out {
-        width: 8px;
-        background: #94a3b8;
-        border-radius: 4px 4px 0 0;
-        transition: height 0.3s;
-    }
-    .bar-col small {
-        font-size: 0.68rem;
-        color: #64748b;
-        font-weight: 600;
-    }
-
-    /* KAPASITAS MATERIAL */
-    .stock-bars {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-    .stock-item-top {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #334155;
-        margin-bottom: 5px;
-    }
-    .progress-track {
-        width: 100%;
-        height: 7px;
-        background: #e2e8f0;
-        border-radius: 999px;
-        overflow: hidden;
-    }
-    .progress-fill-blue {
-        height: 100%;
-        background: #1d70d8;
-        border-radius: 999px;
-    }
-    .progress-fill-slate {
-        height: 100%;
-        background: #0f172a;
-        border-radius: 999px;
-    }
-
-    @media (max-width: 960px) {
-        .hero-inner { grid-template-columns: 1fr; gap: 44px; }
-        .hero-title { font-size: 2.4rem; }
-    }
-</style>
-@endpush
-
-@section('content')
-<section class="hero-wrapper">
-    <div class="hero-inner">
-        <!-- KOLOM KIRI -->
-        <div>
-            <div class="hero-pill">
-                <span class="pulse-dot"></span>
-                <span>Enterprise Warehouse &amp; Steel Inventory System</span>
-            </div>
-
-            <h1 class="hero-title">PT. Baja Nusantara</h1>
-            <div class="hero-subtitle-accent">Kendali Stok &amp; Logistik Material Terintegrasi</div>
-
-            <p class="hero-desc">
-                Platform manajemen pergudangan untuk memantau ketersediaan material baja, mencatat keluar-masuk barang secara presisi, dan menyusun laporan operasional instan.
-            </p>
-
-            <!-- TOMBOL LOGIN & DAFTAR FOKUS DI TENGAH -->
-            <div class="hero-cta">
+            <!-- Tombol Aksi Cepat di Header -->
+            <div class="flex items-center gap-3">
                 @auth
-                    <a href="{{ route('admin.dashboard') }}" class="btn-hero-blue">Buka Dashboard Gudang</a>
+                    <a href="{{ url('/dashboard') }}" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-sm">
+                        Buka Dashboard
+                    </a>
                 @else
+                    <a href="{{ route('login') }}" class="hidden sm:inline-block px-4 py-2 text-sm font-semibold text-slate-700 hover:text-blue-600 transition">
+                        Masuk
+                    </a>
                     @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="btn-hero-blue">Daftar Sekarang</a>
+                        <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-md shadow-blue-600/20">
+                            Daftar Sekarang
+                        </a>
                     @endif
-                    <a href="{{ route('login') }}" class="btn-hero-white">Login ke Sistem</a>
                 @endauth
             </div>
+        </div>
+    </header>
 
-            <!-- STATISTIK OPERASIONAL -->
-            <div class="hero-stats">
-                <div class="stat-box">
-                    <strong>100%</strong>
-                    <span>AKURASI STOK</span>
+    <!-- HERO SECTION (#beranda) -->
+    <section id="beranda" class="pt-24 pb-12 px-6">
+        <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+            <!-- Kolom Kiri -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    Sistem Manajemen Inventaris & Gudang Baja Terintegrasi
                 </div>
-                <div class="stat-box">
-                    <strong>&lt; 1 Detik</strong>
-                    <span>SINKRONISASI DATA</span>
+
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-[1.15] tracking-tight">
+                    Kendali Penuh Stok Material Baja dalam <span class="text-blue-600">Satu Platform.</span>
+                </h1>
+
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                    Platform manajemen pergudangan untuk memantau ketersediaan material baja, mencatat keluar-masuk barang secara presisi dengan transaksi atomik, dan menyusun laporan operasional instan.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                    <a href="{{ Route::has('register') ? route('register') : '#modul' }}" class="px-7 py-3.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-600/25">
+                        Daftar Sekarang
+                    </a>
+                    <a href="{{ Route::has('login') ? route('login') : '#tentang' }}" class="px-7 py-3.5 rounded-xl bg-white text-slate-800 font-semibold border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-sm">
+                        Login ke Sistem
+                    </a>
                 </div>
-                <div class="stat-box">
-                    <strong>24/7</strong>
-                    <span>MONITORING GUDANG</span>
+
+                <!-- Statistik Ringkas -->
+                <div class="grid grid-cols-3 gap-6 pt-6 border-t border-slate-200/80">
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">100%</div>
+                        <div class="text-xs font-bold tracking-wider text-slate-500 uppercase mt-1">Akurasi Stok</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">&lt; 1 Detik</div>
+                        <div class="text-xs font-bold tracking-wider text-slate-500 uppercase mt-1">Sinkronisasi Data</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">24/7</div>
+                        <div class="text-xs font-bold tracking-wider text-slate-500 uppercase mt-1">Monitoring Gudang</div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- KOLOM KANAN: MINI DASHBOARD ANALITIK GUDANG -->
-        <div class="dashboard-showcase">
-            <div class="dash-window">
-                <div class="dash-topbar">
-                    <div class="window-dots">
-                        <span class="dot-r"></span>
-                        <span class="dot-y"></span>
-                        <span class="dot-g"></span>
-                    </div>
-                    <span class="dash-topbar-title">Warehouse Command Center</span>
-                    <span class="live-badge">&#9679; Terhubung</span>
-                </div>
-
-                <div class="dash-body">
-                    <!-- KPI ATAS -->
-                    <div class="kpi-row">
-                        <div class="kpi-card">
-                            <small>Total SKU Material Baja</small>
-                            <div class="kpi-value-row">
-                                <strong>148 Item</strong>
-                                <span class="kpi-trend-blue">Aktif</span>
-                            </div>
-                        </div>
-                        <div class="kpi-card">
-                            <small>Volume Arus Stok</small>
-                            <div class="kpi-value-row">
-                                <strong>1,240 Ton</strong>
-                                <span class="kpi-trend-up">+12.4%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- GRAFIK BATANG 7 HARI -->
-                    <div class="chart-box">
-                        <div class="chart-header">
-                            <span>Analitik Pergerakan Stok (7 Hari)</span>
-                            <div class="chart-legend">
-                                <span><i class="legend-dot" style="background:#1d70d8;"></i>Masuk</span>
-                                <span><i class="legend-dot" style="background:#94a3b8;"></i>Keluar</span>
-                            </div>
-                        </div>
-                        <div class="bars-grid">
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 44px;"></div>
-                                    <div class="bar-out" style="height: 28px;"></div>
-                                </div>
-                                <small>Sen</small>
-                            </div>
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 58px;"></div>
-                                    <div class="bar-out" style="height: 36px;"></div>
-                                </div>
-                                <small>Sel</small>
-                            </div>
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 40px;"></div>
-                                    <div class="bar-out" style="height: 48px;"></div>
-                                </div>
-                                <small>Rab</small>
-                            </div>
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 66px;"></div>
-                                    <div class="bar-out" style="height: 42px;"></div>
-                                </div>
-                                <small>Kam</small>
-                            </div>
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 52px;"></div>
-                                    <div class="bar-out" style="height: 34px;"></div>
-                                </div>
-                                <small>Jum</small>
-                            </div>
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 62px;"></div>
-                                    <div class="bar-out" style="height: 26px;"></div>
-                                </div>
-                                <small>Sab</small>
-                            </div>
-                            <div class="bar-col">
-                                <div class="bar-pair">
-                                    <div class="bar-in" style="height: 48px;"></div>
-                                    <div class="bar-out" style="height: 20px;"></div>
-                                </div>
-                                <small>Min</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- PROGRESS STOK MATERIAL -->
-                    <div class="stock-bars">
+            <!-- Kolom Kanan: Kartu Analitik Visual -->
+            <div class="lg:col-span-6">
+                <div class="bg-white rounded-3xl p-7 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-100">
+                    <div class="flex items-center justify-between mb-6">
                         <div>
-                            <div class="stock-item-top">
-                                <span>Besi Beton Ulir SNI (16mm)</span>
-                                <span>84% Kapasitas</span>
+                            <h3 class="font-bold text-slate-900 text-base">Analitik Pergerakan Stok (7 Hari)</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Pembaruan langsung mutasi gudang utama</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-slate-700">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span> Masuk
+                            </span>
+                            <span class="flex items-center gap-1.5 text-slate-500">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-slate-400"></span> Keluar
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Batang -->
+                    <div class="grid grid-cols-7 gap-3 items-end h-40 pt-4 pb-2 px-2 bg-slate-50/70 rounded-2xl border border-slate-100">
+                        @php
+                            $days = [
+                                ['d' => 'Sen', 'in' => 'h-24', 'out' => 'h-14'],
+                                ['d' => 'Sel', 'in' => 'h-28', 'out' => 'h-16'],
+                                ['d' => 'Rab', 'in' => 'h-20', 'out' => 'h-24'],
+                                ['d' => 'Kam', 'in' => 'h-32', 'out' => 'h-20'],
+                                ['d' => 'Jum', 'in' => 'h-24', 'out' => 'h-16'],
+                                ['d' => 'Sab', 'in' => 'h-28', 'out' => 'h-12'],
+                                ['d' => 'Min', 'in' => 'h-20', 'out' => 'h-10'],
+                            ];
+                        @endphp
+                        @foreach($days as $item)
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="flex items-end gap-1.5 h-28">
+                                    <div class="w-2.5 {{ $item['in'] }} bg-blue-600 rounded-t-md"></div>
+                                    <div class="w-2.5 {{ $item['out'] }} bg-slate-400 rounded-t-md"></div>
+                                </div>
+                                <span class="text-xs font-medium text-slate-500">{{ $item['d'] }}</span>
                             </div>
-                            <div class="progress-track">
-                                <div class="progress-fill-blue" style="width: 84%;"></div>
+                        @endforeach
+                    </div>
+
+                    <!-- Progress Kapasitas Material -->
+                    <div class="space-y-4 mt-6">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-700">Besi Beton Ulir SNI (16mm)</span>
+                                <span class="text-blue-600">84% Kapasitas</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-600 rounded-full" style="width: 84%"></div>
                             </div>
                         </div>
                         <div>
-                            <div class="stock-item-top">
-                                <span>Plat Baja Hitam (4.0mm)</span>
-                                <span>68% Kapasitas</span>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-700">Plat Baja Hitam (4.0mm)</span>
+                                <span class="text-slate-700">68% Kapasitas</span>
                             </div>
-                            <div class="progress-track">
-                                <div class="progress-fill-slate" style="width: 68%;"></div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-900 rounded-full" style="width: 68%"></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
-@endsection
+    </section>
+
+    <!-- SECTION 1: TENTANG (#tentang) -->
+    <section id="tentang" class="py-20 px-6 bg-white border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto w-full reveal">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6 space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Tentang Sistem</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                        Dirancang Khusus untuk Efisiensi Distribusi & Pergudangan Baja
+                    </h2>
+                    <p class="text-slate-600 leading-relaxed">
+                        <strong>PT. Baja Nusantara Warehouse System</strong> menggantikan pencatatan manual berbasis kertas dan spreadsheet yang rentan selisih. Setiap batang besi beton, plat baja, hingga profil WF tercatat otomatis sejak barang tiba dari pabrik hingga dikirim ke proyek pelanggan.
+                    </p>
+                    <div class="grid sm:grid-cols-2 gap-4 pt-3">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <h4 class="font-bold text-slate-900 text-sm">Transparansi Lintas Divisi</h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Kepala gudang, admin operasional, dan manajemen memantau angka stok yang sama secara real-time.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <h4 class="font-bold text-slate-900 text-sm">Jejak Audit Lengkap</h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Setiap perubahan stok menyimpan waktu transaksi, nomor surat jalan, dan identitas operator.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Alur Kerja -->
+                <div class="lg:col-span-6 bg-slate-900 text-white rounded-3xl p-8 shadow-xl">
+                    <h3 class="font-bold text-lg mb-6 text-blue-400">Alur Operasional Terintegrasi</h3>
+                    <div class="space-y-5">
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0">1</div>
+                            <div>
+                                <h4 class="font-semibold text-sm">Penerimaan Material (Inbound)</h4>
+                                <p class="text-xs text-slate-400 mt-1">Verifikasi tonase dan spesifikasi ukuran material baja masuk langsung menambah saldo gudang.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0">2</div>
+                            <div>
+                                <h4 class="font-semibold text-sm">Validasi & Pengeluaran (Outbound)</h4>
+                                <p class="text-xs text-slate-400 mt-1">Sistem otomatis menolak pengeluaran jika stok fisik tidak mencukupi untuk mencegah stok minus.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0">3</div>
+                            <div>
+                                <h4 class="font-semibold text-sm">Rekap Laporan Otomatis</h4>
+                                <p class="text-xs text-slate-400 mt-1">Export laporan mutasi harian maupun bulanan siap cetak dalam hitungan detik.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: MODUL (#modul) -->
+    <section id="modul" class="py-20 px-6 border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto w-full reveal">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Modul Utama</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">
+                    Fitur Lengkap untuk Operasional Harian
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Seluruh modul saling terhubung untuk mempercepat proses administrasi dan meminimalkan kesalahan pencatatan.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Modul 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">01</div>
+                    <h3 class="font-bold text-base text-slate-900">Master Data Material Baja</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Pengelolaan katalog SKU lengkap berdasarkan jenis baja, diameter/ketebalan, satuan batang/lembar, serta batas stok minimum.
+                    </p>
+                </div>
+
+                <!-- Modul 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">02</div>
+                    <h3 class="font-bold text-base text-slate-900">Mutasi Barang Masuk & Keluar</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Pencatatan transaksi inbound dari supplier dan outbound ke proyek dengan pembaruan saldo stok otomatis secara real-time.
+                    </p>
+                </div>
+
+                <!-- Modul 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">03</div>
+                    <h3 class="font-bold text-base text-slate-900">Analitik & Peringatan Stok</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Dashboard visual pergerakan barang 7 hari terakhir disertai indikator peringatan dini saat kapasitas material menipis.
+                    </p>
+                </div>
+
+                <!-- Modul 4 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">04</div>
+                    <h3 class="font-bold text-base text-slate-900">Manajemen Hak Akses (RBAC)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Pembagian wewenang terstruktur antara Admin, Staf Gudang, dan Manajer untuk menjaga keamanan serta integritas data.
+                    </p>
+                </div>
+
+                <!-- Modul 5 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">05</div>
+                    <h3 class="font-bold text-base text-slate-900">Stock Opname & Penyesuaian</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Fasilitas pencocokan stok fisik berkala dengan catatan sistem lengkap dengan catatan alasan penyesuaian.
+                    </p>
+                </div>
+
+                <!-- Modul 6 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-300 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">06</div>
+                    <h3 class="font-bold text-base text-slate-900">Laporan & Rekapitulasi Instan</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Filter riwayat transaksi berdasarkan rentang tanggal, kategori material, maupun supplier untuk kebutuhan evaluasi.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: KEUNGGULAN (#keunggulan) -->
+    <section id="keunggulan" class="py-20 px-6 bg-white border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto w-full reveal">
+            <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-3xl p-8 sm:p-12 text-white shadow-xl">
+                <div class="max-w-2xl">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blue-200">Keunggulan Teknologi</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 leading-tight">
+                        Keandalan Sistem Skala Industri
+                    </h2>
+                    <p class="text-blue-100 mt-3 text-sm sm:text-base">
+                        Dibangun dengan arsitektur database relasional yang menjaga konsistensi data bahkan saat banyak operator menginput transaksi bersamaan.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mt-9">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-6">
+                        <h3 class="font-bold text-lg">Atomic Stock Mutations</h3>
+                        <p class="text-sm text-blue-100 mt-2 leading-relaxed">
+                            Menggunakan database transaction penuh sehingga pencatatan mutasi dan pembaruan saldo stok selalu sinkron tanpa selisih.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-6">
+                        <h3 class="font-bold text-lg">Akses Responsif Multi-Perangkat</h3>
+                        <p class="text-sm text-blue-100 mt-2 leading-relaxed">
+                            Dapat diakses lancar melalui komputer kantor maupun smartphone langsung di area lapangan gudang.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-6">
+                        <h3 class="font-bold text-lg">Keamanan Sesi & Enkripsi</h3>
+                        <p class="text-sm text-blue-100 mt-2 leading-relaxed">
+                            Dilengkapi proteksi CSRF, enkripsi password, dan validasi ketat di sisi server untuk mencegah manipulasi data.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER INTEGRATED -->
+            <footer class="pt-10 mt-10 border-t border-slate-200 text-center">
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center text-white">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                            </svg>
+                        </div>
+                        <span class="font-bold text-sm text-slate-900">PT. Baja Nusantara</span>
+                    </div>
+                    <p class="text-xs text-slate-400">&copy; {{ date('Y') }} PT. Baja Nusantara. All rights reserved.</p>
+                </div>
+            </footer>
+        </div>
+    </section>
+
+    <!-- SCRIPT SCROLL SPY & REVEAL ANIMATION -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const reveals = document.querySelectorAll('.reveal');
+            const navbar = document.getElementById('navbar');
+
+            // 1. Highlight otomatis menu header saat halaman di-scroll
+            function updateActiveNav() {
+                let currentId = '';
+                const scrollPos = window.scrollY + (window.innerHeight * 0.35);
+
+                sections.forEach(section => {
+                    const top = section.offsetTop;
+                    const height = section.offsetHeight;
+                    if (scrollPos >= top && scrollPos < top + height) {
+                        currentId = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active-nav');
+                    if (link.dataset.target === currentId) {
+                        link.classList.add('active-nav');
+                    }
+                });
+
+                if (window.scrollY > 20) {
+                    navbar.classList.add('shadow-md');
+                } else {
+                    navbar.classList.remove('shadow-md');
+                }
+            }
+
+            // 2. Animasi muncul halus (Scroll Reveal)
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            reveals.forEach(el => observer.observe(el));
+
+            window.addEventListener('scroll', updateActiveNav);
+            updateActiveNav();
+        });
+    </script>
+</body>
+</html>
